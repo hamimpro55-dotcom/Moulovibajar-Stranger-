@@ -51,7 +51,7 @@ small{color:#b9bddb}
 <script src="/socket.io/socket.io.js"></script>
 <script>
 const $=id=>document.getElementById(id), io_=io();
-['সদর','শ্রীমঙ্গল','কমলগঞ্জ','কুলাউড়া','রাজনগর','বড়লেখা','জুড়ী'].forEach(a=>$('area').add(new Option(a,a)));
+['মৌলোভীবাযার','শ্রীমঙ্গল','কমলগঞ্জ','কুলাউড়া','রাজনগর','বড়লেখা','জুড়ী'].forEach(a=>$('area').add(new Option(a,a)));
 let tm;
 function add(t,c){const d=document.createElement('div');d.className=c==='s'?'s':'m '+c;d.textContent=t;$('log').append(d);$('log').scrollTop=1e9}
 function ready(v){$('text').disabled=!v;$('rep').disabled=!v}
