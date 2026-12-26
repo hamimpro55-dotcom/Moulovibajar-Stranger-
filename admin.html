@@ -1,0 +1,30 @@
+<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admin | মৌলভীবাজার Stranger</title>
+<style>
+body{font:16px/1.6 sans-serif;background:#1d2247;color:#f7f4ea;max-width:600px;margin:auto;padding:16px}
+input,button{font:inherit;padding:10px 14px;border-radius:10px;border:1px solid #535a8c;background:#141836;color:inherit}
+button{cursor:pointer;background:#f4b942;color:#141836}
+article{border-top:1px solid #535a8c;padding:12px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+</style></head><body>
+<h1>Admin panel</h1>
+<form id="f"><input id="key" type="password" placeholder="Admin password" required> <button>ঢুকুন</button></form>
+<p id="stat"></p><div id="list"></div>
+<script>
+const $=id=>document.getElementById(id);let key='',timer;
+const call=(u,method='GET')=>fetch(u,{method,headers:{'x-key':key}});
+async function load(){
+  const r=await call('/api/admin');
+  if(!r.ok){clearInterval(timer);$('list').textContent='';$('stat').textContent=r.status===429?'অনেকবার ভুল হয়েছে, ১৫ মিনিট পরে চেষ্টা করুন':'Password ভুল';return}
+  const d=await r.json();$('f').hidden=true;
+  $('stat').textContent=`অনলাইন: ${d.online} | চ্যাট চলছে: ${d.chats} | অপেক্ষায়: ${d.waiting} | রিপোর্ট: ${d.reports.length}`;
+  $('list').textContent='';
+  for(const x of d.reports){
+    const a=document.createElement('article'),b=document.createElement('button'),act=x.banned?'unban':'ban';
+    a.textContent=`#${x.id} ${x.reason} (${new Date(x.time).toLocaleString('bn-BD')})\n${x.msgs.join('\n')||'কোনো মেসেজ নেই'}\n`;
+    b.textContent=x.banned?'Unban করুন':'৭ দিন ban করুন';
+    b.onclick=async()=>{await call(`/api/admin/${act}/${x.id}`,'POST');load()};
+    a.append(b);$('list').append(a);
+  }
+}
+$('f').onsubmit=e=>{e.preventDefault();key=$('key').value;clearInterval(timer);timer=setInterval(load,10000);load()};
+</script></body></html>

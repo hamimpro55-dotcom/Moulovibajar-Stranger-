@@ -1,0 +1,77 @@
+<!doctype html><html lang="bn"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
+<title>মৌলভীবাজার Stranger</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@700&family=Hind+Siliguri:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--night:#1d2247;--deep:#141836;--mari:#f4b942;--water:#8fc7cf;--leaf:#2f6b4f;--paper:#f7f4ea}
+*{box-sizing:border-box;margin:0}
+body{font:16px/1.6 'Hind Siliguri',sans-serif;background:var(--night);color:var(--paper);height:100dvh;display:flex;flex-direction:column}
+main{flex:1;min-height:0;display:flex;flex-direction:column;width:100%;max-width:520px;margin:auto}
+[hidden]{display:none!important}
+header{display:flex;justify-content:space-between;padding:12px 16px;gap:8px}
+h1{font:700 40px/1.2 'Baloo Da 2',sans-serif}
+#home{flex:1;overflow:auto;display:flex;flex-direction:column}
+.in{padding:8px 20px 20px;display:grid;gap:14px}
+select,input,button{font:inherit;border-radius:12px;border:1px solid #535a8c;padding:11px 14px;background:var(--deep);color:var(--paper)}
+button{font-weight:600;cursor:pointer}
+.go{background:var(--mari);border-color:var(--mari);color:var(--deep);font-size:19px}
+button:disabled{opacity:.45}
+:focus-visible{outline:2px solid var(--water);outline-offset:2px}
+.hills{margin-top:auto;height:150px;flex:none;background:
+radial-gradient(70% 90% at 15% 100%,var(--leaf) 60%,transparent 61%),
+radial-gradient(75% 70% at 85% 100%,#24563f 60%,transparent 61%),
+radial-gradient(circle 28px at 72% 30%,var(--mari) 98%,transparent)}
+#chat{flex:1;min-height:0;display:flex;flex-direction:column}
+#log{flex:1;overflow-y:auto;padding:12px 16px;display:flex;flex-direction:column;gap:8px}
+.m{max-width:80%;padding:8px 13px;border-radius:16px;background:var(--paper);color:var(--deep);white-space:pre-wrap;overflow-wrap:anywhere;align-self:flex-start}
+.me{align-self:flex-end;background:var(--water)}
+.s{align-self:center;text-align:center;color:var(--water);font-size:14px}
+#type{height:22px;padding:0 16px;font-size:13px;color:var(--water)}
+form{display:flex;gap:8px;padding:8px 12px 14px}
+#text{flex:1;min-width:0}
+small{color:#b9bddb}
+</style></head><body><main>
+<header><strong>মৌলভীবাজার Stranger</strong><small><span id="on">0</span> জন অনলাইনে</small></header>
+<section id="home">
+<div class="in">
+<h1>চা বাগানের দেশে নতুন কারো সাথে আড্ডা</h1>
+<p>নাম, নম্বর বা signup লাগবে না। শুধু text chat। রিপোর্ট করলে শেষ ১০টি মেসেজ admin দেখতে পাবেন।</p>
+<label>আপনি কোন উপজেলার?<br><select id="area" style="width:100%"></select></label>
+<label><input type="checkbox" id="near"> আগে আমার উপজেলার কাউকে খুঁজুন</label>
+<label><input type="checkbox" id="adult"> আমার বয়স ১৮ বা তার বেশি</label>
+<button class="go" id="start" disabled>চ্যাট শুরু করুন</button>
+<small>ফোন নম্বর, ঠিকানা, ছবি বা OTP কাউকে দেবেন না। বিপদে পড়লে ৯৯৯ এ কল করুন।</small>
+</div><div class="hills"></div>
+</section>
+<section id="chat" hidden>
+<header><button id="next">পরের জন</button><button id="rep">রিপোর্ট</button><button id="end">বের হন</button></header>
+<div id="log" aria-live="polite"></div><div id="type"></div>
+<form id="f"><input id="text" maxlength="500" autocomplete="off" placeholder="কিছু লিখুন"><button class="go">পাঠান</button></form>
+</section></main>
+<script src="/socket.io/socket.io.js"></script>
+<script>
+const $=id=>document.getElementById(id), io_=io();
+['সদর','শ্রীমঙ্গল','কমলগঞ্জ','কুলাউড়া','রাজনগর','বড়লেখা','জুড়ী'].forEach(a=>$('area').add(new Option(a,a)));
+let tm;
+function add(t,c){const d=document.createElement('div');d.className=c==='s'?'s':'m '+c;d.textContent=t;$('log').append(d);$('log').scrollTop=1e9}
+function ready(v){$('text').disabled=!v;$('rep').disabled=!v}
+function find(){$('log').textContent='';ready(false);io_.emit('find',{area:$('area').value,near:$('near').checked,adult:$('adult').checked})}
+function home(){io_.emit('stop');$('chat').hidden=true;$('home').hidden=false}
+$('adult').onchange=e=>$('start').disabled=!e.target.checked;
+$('start').onclick=()=>{$('home').hidden=true;$('chat').hidden=false;find()};
+$('next').onclick=find;
+$('end').onclick=home;
+$('rep').onclick=()=>{const b=document.createElement('div');b.className='s';b.textContent='কেন রিপোর্ট করছেন? ';
+['গালি বা হয়রানি','স্প্যাম','১৮ এর কম'].forEach(r=>{const x=document.createElement('button');x.textContent=r;x.onclick=()=>io_.emit('report',r);b.append(x)});$('log').append(b);$('log').scrollTop=1e9};
+$('f').onsubmit=e=>{e.preventDefault();if($('text').value.trim()){io_.emit('msg',$('text').value);$('text').value=''}};
+$('text').oninput=()=>io_.emit('typing');
+io_.on('online',n=>$('on').textContent=n);
+io_.on('waiting',()=>{$('log').textContent='';add('কাউকে খোঁজা হচ্ছে…','s')});
+io_.on('matched',a=>{$('log').textContent='';ready(true);add(a+' থেকে একজনের সাথে যুক্ত হলেন। সালাম দিন!','s')});
+io_.on('msg',m=>{add(m.t,m.me?'me':'');if(!m.me)$('type').textContent=''});
+io_.on('typing',()=>{$('type').textContent='লিখছেন…';clearTimeout(tm);tm=setTimeout(()=>$('type').textContent='',1500)});
+io_.on('left',()=>{ready(false);add('উনি চলে গেছেন। "পরের জন" চাপুন।','s')});
+io_.on('reported',()=>{ready(false);add('রিপোর্ট জমা হয়েছে। "পরের জন" চাপুন।','s')});
+io_.on('banned',()=>{ready(false);add('রিপোর্টের কারণে আপনার চ্যাট আপাতত বন্ধ।','s')});
+io_.on('disconnect',()=>{ready(false);add('সংযোগ কেটে গেছে। "পরের জন" চাপুন।','s')});
+</script></body></html>
